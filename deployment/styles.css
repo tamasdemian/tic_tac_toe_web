@@ -24,6 +24,11 @@ h2 { margin:0; font-size:19px; letter-spacing:-.04em; }
 .player-field { display:flex; align-items:center; gap:10px; padding:7px 11px; border:1px solid var(--line); border-radius:10px; min-width:0; }
 .player-field input { width:100%; border:0; outline:0; color:var(--ink); font:inherit; font-size:13px; font-weight:700; background:transparent; }
 .player-symbol,.score-mark { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:8px; font-size:13px; font-weight:900; flex:0 0 auto; }
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;  /* controlled spacing between checkbox and label */
+}
 .x-symbol { color:#4d6414; background:#eff7d8; }
 .o-symbol { color:#b65d35; background:#fff0e8; }
 .button { border:0; border-radius:9px; padding:11px 15px; font:inherit; font-size:11px; font-weight:800; cursor:pointer; transition:transform .15s,filter .15s; }

@@ -1,5 +1,5 @@
-// scala run src/main/scala/TTT.scala 
-object TicTacToeCLI:  
+// scala run src/main/scala/CLI_version.scala
+object TicTacToeCLI:
   def playerSymbol(idx: Int): Char = if (idx == 0) 'O' else 'X'
 
   def printBoard(board: Board): Unit =
@@ -15,19 +15,24 @@ object TicTacToeCLI:
     var player = 1
     var finished = false
     println("Tic-Tac-Toe!")
+    val singlePlayer: Boolean = (scala.io.StdIn.readLine("Single player mode? (any/n):") != "n")
     println("Enter positions from 1 to 9.")
     while !finished do
       printBoard(board)
-      println(s"\nPlayer ${playerSymbol(player)}, choose a position:")
-      val input = scala.io.StdIn.readLine()
-      val index = input.toIntOption.filter(p => p >= 1 && p <= 9)
+      val index = if singlePlayer && (player == 0) then
+        println(s"\nPlayer ${playerSymbol(player)} is thinking...")
+        Thread.sleep(1000)
+        DummyStrategy.next(board, player)
+      else
+        println(s"\nPlayer ${playerSymbol(player)}, choose a position:")
+        scala.io.StdIn.readLine().toIntOption.filter(p => p >= 1 && p <= 9).map(x => x - 1)
       index match
         case None =>
           println("Invalid input. Enter a number from 1 to 9.")
-        case Some(p) if board(p - 1).isDefined =>
+        case Some(p) if board(p).isDefined =>
           println("Position already occupied!")
         case Some(p) =>
-          board = board.updated(p-1, Some(player))
+          board = board.updated(p, Some(player))
           GameLogic.winnerOf(board) match
             case Some(w) =>
               printBoard(board)

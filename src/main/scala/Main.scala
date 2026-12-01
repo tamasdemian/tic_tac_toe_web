@@ -1,5 +1,5 @@
 import org.scalajs.dom
-import org.scalajs.dom.{document, HTMLElement}
+import org.scalajs.dom.{document, html, HTMLElement}
 import scala.scalajs.js
 import ujson.*
 
@@ -16,6 +16,7 @@ object Main:
   private var finished = false
   private var notice = "Your turn"
   private var popupVisible = false
+  private var singlePlayer = true
 
   def main(args: Array[String]): Unit =
     loadCookie()
@@ -66,6 +67,7 @@ object Main:
       val actionButton = target.closest("[data-action]")
       if actionButton != null then
         actionButton.getAttribute("data-action") match
+          case "single-player" => if isChecked("singleplayer") && (current == 1) then play(DummyStrategy.next(board, current).get)
           case "play-again" => newRound()
           case "clear-results" => clearResults()
           case "save-names" => updateNames()
@@ -73,6 +75,10 @@ object Main:
           case _ => ()
     render()
   
+  def isChecked(id: String): Boolean =
+    val el = dom.document.getElementById(id)
+    (el != null) && el.asInstanceOf[html.Input].checked
+
   private def play(index: Int): Unit =
     if GameLogic.canPlay(board.toVector, finished, index) then
       //board(index) = Some(current)
@@ -93,6 +99,7 @@ object Main:
         case _ =>
           current = GameLogic.nextPlayer(current)
           notice = s"${names(current)}'s turn"
+          if isChecked("singleplayer") && (current == 1) then play(DummyStrategy.next(board, current).get)
 
   private def newRound(): Unit =
     popupVisible = false
@@ -100,6 +107,7 @@ object Main:
     current = GameLogic.nextStarter(rounds.size)
     finished = false
     notice = s"${names(current)} starts"
+    if isChecked("singleplayer") && (current == 1) then play(DummyStrategy.next(board, current).get)
 
   private def clearResults(): Unit =
     rounds = Vector.empty
@@ -147,6 +155,8 @@ object Main:
       s"""<button class="cell $markClass" data-cell="$i" aria-label="Square ${i + 1}" $disabled>$mark</button>"""
     }.mkString
 
+    val singlePlayer = isChecked("singleplayer")
+
     val history = if rounds.isEmpty then
       """<p class="empty-history">No completed rounds yet. Let's play!</p>"""
     else
@@ -187,6 +197,9 @@ object Main:
       </section>
       <section class="name-panel panel">
         <div class="section-heading"><div><h2>PLAYERS</h2></div>
+          <div class="toggle">
+            <span class="hint">Single player?</span><input style="width:20px" type="checkbox" id="singleplayer" data-action="single-player"${if singlePlayer then " checked" else ""}>
+          </div>
           <span class="tiny-note">Editing names resets results</span></div>
         <div class="player-inputs">
           <label class="player-field"><span class="player-symbol x-symbol">X</span><input id="name-0" maxlength="24" value="${escape(names(0))}" aria-label="Player X name"></label>

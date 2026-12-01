@@ -34,7 +34,7 @@ Visit the corresponding [github page](https://tamasdemian.github.io/tic_tac_toe_
 #### CLI
 
 ```bash
-scala run src/main/scala/CLI_version.scala src/main/scala/GameLogic.scala \
+scala run src/main/scala/CLI_version.scala src/main/scala/GameLogic.scala src/main/scala/DummyStrategy.scala \
   --workspace target/scala-cli \
   --scala 3.3.6
 ```
@@ -45,7 +45,7 @@ After modifying `Main.scala` (or game logic) you should regenerate the correspon
 
 ```bash
 sbt fastLinkJS # fullLinkJS in prod
-cp -f target/scala-3.3.6/scala-tictactoe-fastopt/main.js deployment/
+echo y | cp -f target/scala-3.3.6/scala-tictactoe-fastopt/main.js deployment/
 ```
 
 ## Local Tests
